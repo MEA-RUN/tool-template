@@ -1,6 +1,6 @@
-id: mon-outil
-name: Mon outil
+id: my-tool
+name: My tool
 version: 1.0.0
-description: Une courte description de l'outil.
-author: Votre nom
+description: A short description of the tool.
+author: Your name
 entrypoint: index.html
