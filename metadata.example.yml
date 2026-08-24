@@ -1,0 +1,6 @@
+id: mon-outil
+name: Mon outil
+version: 1.0.0
+description: Une courte description de l'outil.
+author: Votre nom
+entrypoint: index.html

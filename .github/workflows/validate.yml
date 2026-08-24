@@ -1,0 +1,35 @@
+name: Validate tool
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.0
+
+      - name: Validate files and metadata
+        shell: bun {0}
+        run: |
+          import { existsSync } from "node:fs"
+          const manifest = existsSync("metadata.yml") ? "metadata.yml" : "metadata.example.yml"
+          const metadata = Bun.YAML.parse(await Bun.file(manifest).text())
+          const required = ["id", "name", "version", "description", "author", "entrypoint"]
+          const missing = required.filter(key => typeof metadata[key] !== "string" || metadata[key].length === 0)
+          if (missing.length) throw new Error(`Missing metadata fields: ${missing.join(", ")}`)
+          if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(metadata.id)) throw new Error("id must use lowercase letters, digits and hyphens")
+          const exampleEntrypoint = metadata.entrypoint.replace(/(\.[^.]+)$/, ".example$1")
+          if (!existsSync(metadata.entrypoint) && !(manifest.includes(".example.") && existsSync(exampleEntrypoint))) {
+            throw new Error(`Entrypoint not found: ${metadata.entrypoint}`)
+          }
